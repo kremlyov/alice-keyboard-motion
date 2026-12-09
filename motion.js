@@ -1,4 +1,4 @@
-const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 3000, morph: 900, holdAI: 2000, counterTurn: 1600 });
+const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 3000, morph: 900, counterTurn: 1900 });
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
@@ -75,6 +75,20 @@ function makeLetterMorph(icon, contour) {
   };
 }
 
+function outlineCentroid(points) {
+  let twiceArea = 0;
+  let sumX = 0;
+  let sumY = 0;
+  for (const [index, a] of points.entries()) {
+    const b = points[(index + 1) % points.length];
+    const cross = a.x * b.y - b.x * a.y;
+    twiceArea += cross;
+    sumX += (a.x + b.x) * cross;
+    sumY += (a.y + b.y) * cross;
+  }
+  return { x: sumX / (3 * twiceArea), y: sumY / (3 * twiceArea) };
+}
+
 function makeCounterTurn(icon, contour) {
   const tau = 2 * Math.PI;
   const center = 20;
@@ -82,10 +96,14 @@ function makeCounterTurn(icon, contour) {
   const length = contour.getTotalLength();
   const transform = contour.transform.baseVal.getItem(0).matrix;
   const wrap = angle => (angle + tau) % tau;
-  const samples = Array.from({ length: resolution }, (_, index) => {
+  const outline = Array.from({ length: resolution }, (_, index) => {
     const point = contour.getPointAtLength(length * index / resolution);
-    const x = point.x + transform.e - center;
-    const y = point.y + transform.f - center;
+    return { x: point.x + transform.e, y: point.y + transform.f };
+  });
+  const pivot = outlineCentroid(outline);
+  const samples = outline.map(point => {
+    const x = point.x - pivot.x;
+    const y = point.y - pivot.y;
     return { angle: wrap(Math.atan2(y, x)), radius: Math.hypot(x, y) };
   }).sort((a, b) => a.angle - b.angle);
 
@@ -111,8 +129,7 @@ function makeCounterTurn(icon, contour) {
   }
 
   const band = icon.querySelector('.alice-band');
-  const core = icon.querySelector('.alice-core');
-  const pointAt = (radius, angle) => `${(center + radius * Math.cos(angle)).toFixed(2)} ${(center + radius * Math.sin(angle)).toFixed(2)}`;
+  const pointAt = (radius, angle) => [radius * Math.cos(angle), radius * Math.sin(angle)];
 
   return progress => {
     const rotation = tau * ease(progress);
@@ -131,10 +148,15 @@ function makeCounterTurn(icon, contour) {
       innerPoints.push(pointAt(inner, angle));
       outerPoints.push(pointAt(outer, angle));
     }
-    const innerPath = `M${innerPoints.join('L')}Z`;
-    band.setAttribute('d', `M${outerPoints.join('L')}Z${innerPath}`);
-    core.setAttribute('d', innerPath);
-    core.setAttribute('opacity', strength.toFixed(3));
+
+    // Keep both contours in a fixed visual slot as the outer bounds deform.
+    const xs = outerPoints.map(([x]) => x);
+    const ys = outerPoints.map(([, y]) => y);
+    const offsetX = center - (Math.min(...xs) + Math.max(...xs)) / 2;
+    const offsetY = center - (Math.min(...ys) + Math.max(...ys)) / 2;
+    const path = points => `M${points.map(([x, y]) =>
+      `${(x + offsetX).toFixed(2)} ${(y + offsetY).toFixed(2)}`).join('L')}Z`;
+    band.setAttribute('d', path(outerPoints) + path(innerPoints));
   };
 }
 
@@ -161,7 +183,7 @@ async function playAlice() {
   await toAI;
   icon.setAttribute('aria-label', 'Алиса, AI');
 
-  await wait(timing.holdAI);
+  await wait(timing.pause);
   await animateFrames(timing.morph, progress => drawLetters(1 - ease(progress)));
   icon.setAttribute('aria-label', 'Алиса');
   const counterTurn = animateFrames(timing.counterTurn, drawCounterTurn);
