@@ -1,4 +1,4 @@
-const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph: 900, holdAI: 1500, counterTurn: 1900 });
+const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph: 900, holdAI: 1500, counterTurn: 3000 });
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
@@ -132,7 +132,7 @@ function makeCounterTurn(icon, contour) {
   const pointAt = (radius, angle) => [radius * Math.cos(angle), radius * Math.sin(angle)];
 
   return progress => {
-    const rotation = tau * progress * progress;
+    const rotation = tau * progress;
     const strength = ease(Math.min(1, progress / 0.18, (1 - progress) / 0.18));
     const innerPoints = [];
     const outerPoints = [];
