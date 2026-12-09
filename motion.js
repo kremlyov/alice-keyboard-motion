@@ -109,7 +109,7 @@ function makeBubbleMorph(icon, sampleLogoStroke) {
   return (progress, tilt) => {
     const shape = progress === 1 ? finalShape : `${interpolatePath(samples, progress)}Z`;
     stroke.setAttribute('d', shape);
-    styleMorph(bubble, Math.min(progress, 1 - progress), tilt);
+    styleMorph(bubble, progress, tilt);
   };
 }
 
