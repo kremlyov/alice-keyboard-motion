@@ -4,7 +4,15 @@ const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
 const morphTilt = (progress, degrees = 12) => degrees * Math.sin(Math.PI * progress);
 const bubbleTilt = 45;
+const aliceViolet = [122, 85, 255];
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+function styleMorph(layer, progress, tilt) {
+  const tint = ease(Math.min(1, progress / 0.18, (1 - progress) / 0.18));
+  const color = aliceViolet.map(channel => Math.round(channel * tint)).join(', ');
+  layer.style.color = `rgb(${color})`;
+  layer.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+}
 
 function animateFrames(duration, draw) {
   draw(0);
@@ -81,7 +89,7 @@ function makeLetterMorph(icon, sampleLogoStroke) {
     for (const { path, samples } of strokes) {
       path.setAttribute('d', interpolatePath(samples, progress));
     }
-    lettering.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+    styleMorph(lettering, progress, tilt);
   };
 }
 
@@ -101,7 +109,7 @@ function makeBubbleMorph(icon, sampleLogoStroke) {
   return (progress, tilt) => {
     const shape = progress === 1 ? finalShape : `${interpolatePath(samples, progress)}Z`;
     stroke.setAttribute('d', shape);
-    bubble.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+    styleMorph(bubble, progress, tilt);
   };
 }
 
