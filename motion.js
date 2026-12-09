@@ -3,8 +3,7 @@ const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
 const letterTilt = progress => 12 * Math.sin(Math.PI * progress);
-const bubbleTilt = 60;
-const bubbleFormation = 0.6;
+const bubbleTurn = 360;
 const aliceViolet = [122, 85, 255];
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
@@ -31,11 +30,8 @@ function animateFrames(duration, draw) {
 
 function playBubbleMorph(drawBubble, from, to) {
   return animateFrames(timing.morph, progress => {
-    // Let the outline reach its target shape before the turn settles back.
-    const forming = ease(Math.min(1, progress / bubbleFormation));
-    const settling = ease(Math.max(0, (progress - bubbleFormation) / (1 - bubbleFormation)));
-    const tilt = (to - from) * bubbleTilt * (forming - settling);
-    drawBubble(mix(from, to, forming), tilt, mix(from, to, ease(progress)));
+    const eased = ease(progress);
+    drawBubble(mix(from, to, eased), bubbleTurn * eased);
   });
 }
 
@@ -117,10 +113,10 @@ function makeBubbleMorph(icon, sampleLogoStroke) {
     return { from: sampleLogoStroke(fraction), to: [point.x, point.y] };
   });
 
-  return (progress, tilt, accentProgress) => {
+  return (progress, tilt) => {
     const shape = progress === 1 ? finalShape : `${interpolatePath(samples, progress)}Z`;
     stroke.setAttribute('d', shape);
-    styleMorph(bubble, accentProgress, tilt);
+    styleMorph(bubble, progress, tilt);
   };
 }
 
