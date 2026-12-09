@@ -1,7 +1,8 @@
-const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph: 900, holdAI: 1500 });
+const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph: 900, hold: 1500 });
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
+const letterTilt = progress => 12 * Math.sin(Math.PI * progress);
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 function animateFrames(duration, draw) {
@@ -61,7 +62,8 @@ function interpolatePath(samples, progress) {
 }
 
 function makeLetterMorph(icon, sampleLogoStroke) {
-  const strokes = [...icon.querySelectorAll('.alice-lettering path')].map(path => {
+  const lettering = icon.querySelector('.alice-lettering');
+  const strokes = [...lettering.querySelectorAll('path')].map(path => {
     const [start, end] = path.dataset.contour.split(' ').map(Number);
     const [x1, y1, x2, y2] = path.dataset.letter.split(' ').map(Number);
     const samples = Array.from({ length: 25 }, (_, index) => {
@@ -74,10 +76,11 @@ function makeLetterMorph(icon, sampleLogoStroke) {
     return { path, samples };
   });
 
-  return progress => {
+  return (progress, tilt) => {
     for (const { path, samples } of strokes) {
       path.setAttribute('d', interpolatePath(samples, progress));
     }
+    lettering.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
   };
 }
 
@@ -117,13 +120,13 @@ async function playAlice() {
 
   await playTurn(icon);
   await wait(timing.pause);
-  const toAI = animateFrames(timing.morph, progress => drawLetters(ease(progress)));
+  const toAI = animateFrames(timing.morph, progress => drawLetters(ease(progress), letterTilt(progress)));
   icon.classList.add('shows-lettering');
   await toAI;
   icon.setAttribute('aria-label', 'Алиса, AI');
 
-  await wait(timing.holdAI);
-  await animateFrames(timing.morph, progress => drawLetters(1 - ease(progress)));
+  await wait(timing.hold);
+  await animateFrames(timing.morph, progress => drawLetters(1 - ease(progress), -letterTilt(progress)));
   icon.classList.remove('shows-lettering');
   icon.setAttribute('aria-label', 'Алиса');
   await wait(timing.pause);
@@ -131,6 +134,11 @@ async function playAlice() {
   icon.classList.add('shows-bubble');
   await toBubble;
   icon.setAttribute('aria-label', 'Алиса, сообщение');
+
+  await wait(timing.hold);
+  await animateFrames(timing.morph, progress => drawBubble(1 - ease(progress)));
+  icon.classList.remove('shows-bubble');
+  icon.setAttribute('aria-label', 'Алиса');
 }
 
 void playAlice();
