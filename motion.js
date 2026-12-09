@@ -1,4 +1,4 @@
-const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 3000, morph: 900, counterTurn: 1900 });
+const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph: 900, holdAI: 1500, counterTurn: 1900 });
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
@@ -132,7 +132,7 @@ function makeCounterTurn(icon, contour) {
   const pointAt = (radius, angle) => [radius * Math.cos(angle), radius * Math.sin(angle)];
 
   return progress => {
-    const rotation = tau * ease(progress);
+    const rotation = tau * progress * progress;
     const strength = ease(Math.min(1, progress / 0.18, (1 - progress) / 0.18));
     const innerPoints = [];
     const outerPoints = [];
@@ -183,11 +183,13 @@ async function playAlice() {
   await toAI;
   icon.setAttribute('aria-label', 'Алиса, AI');
 
-  await wait(timing.pause);
+  await wait(timing.holdAI);
   await animateFrames(timing.morph, progress => drawLetters(1 - ease(progress)));
+  icon.classList.remove('shows-lettering');
   icon.setAttribute('aria-label', 'Алиса');
+  await wait(timing.pause);
   const counterTurn = animateFrames(timing.counterTurn, drawCounterTurn);
-  icon.classList.replace('shows-lettering', 'shows-counterturn');
+  icon.classList.add('shows-counterturn');
   await counterTurn;
   icon.classList.remove('shows-counterturn');
 }
