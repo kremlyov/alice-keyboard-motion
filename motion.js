@@ -2,7 +2,8 @@ const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph:
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
-const morphTilt = progress => 12 * Math.sin(Math.PI * progress);
+const morphTilt = (progress, degrees = 12) => degrees * Math.sin(Math.PI * progress);
+const bubbleTilt = 28;
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 function animateFrames(duration, draw) {
@@ -132,13 +133,13 @@ async function playAlice() {
   icon.classList.remove('shows-lettering');
   icon.setAttribute('aria-label', 'Алиса');
   await wait(timing.pause);
-  const toBubble = animateFrames(timing.morph, progress => drawBubble(ease(progress), morphTilt(progress)));
+  const toBubble = animateFrames(timing.morph, progress => drawBubble(ease(progress), morphTilt(progress, bubbleTilt)));
   icon.classList.add('shows-bubble');
   await toBubble;
   icon.setAttribute('aria-label', 'Алиса, сообщение');
 
   await wait(timing.hold);
-  await animateFrames(timing.morph, progress => drawBubble(1 - ease(progress), -morphTilt(progress)));
+  await animateFrames(timing.morph, progress => drawBubble(1 - ease(progress), -morphTilt(progress, bubbleTilt)));
   icon.classList.remove('shows-bubble');
   icon.setAttribute('aria-label', 'Алиса');
 }
