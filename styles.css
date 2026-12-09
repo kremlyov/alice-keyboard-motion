@@ -93,8 +93,7 @@ img { display: block; }
 }
 
 .alice-turn { opacity: 0; background: url('assets/alice-turn.svg') 0 0 no-repeat; }
-.alice-lettering, .alice-bubble { visibility: hidden; }
-.alice-lettering { transform-origin: center; }
+.alice-lettering, .alice-bubble { visibility: hidden; transform-origin: center; }
 .alice.shows-lettering .alice-static, .alice.shows-bubble .alice-static { visibility: hidden; }
 .alice.shows-lettering .alice-lettering, .alice.shows-bubble .alice-bubble { visibility: visible; }
 
