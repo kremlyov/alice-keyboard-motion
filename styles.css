@@ -83,7 +83,7 @@ img { display: block; }
 .system-nav { width: 100%; height: 44px; }
 
 .alice { position: relative; display: block; width: 34px; height: 32px; }
-.alice-turn, .alice-static, .alice-lettering, .alice-bubble {
+.alice-turn, .alice-static, .alice-lettering, .alice-bubble, .alice-tv {
   position: absolute;
   left: -2.5px;
   top: -4.3125px;
@@ -93,12 +93,16 @@ img { display: block; }
 }
 
 .alice-turn { opacity: 0; background: url('assets/alice-turn.svg') 0 0 no-repeat; }
-.alice-lettering, .alice-bubble { visibility: hidden; transform-origin: center; }
-.alice.shows-lettering .alice-static, .alice.shows-bubble .alice-static { visibility: hidden; }
-.alice.shows-lettering .alice-lettering, .alice.shows-bubble .alice-bubble { visibility: visible; }
+.alice-lettering, .alice-bubble, .alice-tv { visibility: hidden; transform-origin: center; }
+.alice:is(.shows-lettering, .shows-bubble, .shows-tv) .alice-static { visibility: hidden; }
+.alice.shows-lettering .alice-lettering,
+.alice.shows-bubble .alice-bubble,
+.alice.shows-tv .alice-tv { visibility: visible; }
+.alice-tv-ticker { visibility: hidden; font-size: 8.5px; font-weight: 650; }
+.alice.shows-tv .alice-tv.is-ticking .alice-tv-ticker { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   .alice-static { opacity: 1 !important; }
-  .alice.shows-lettering .alice-static, .alice.shows-bubble .alice-static { visibility: visible; }
-  .alice-turn, .alice-lettering, .alice-bubble { display: none; }
+  .alice:is(.shows-lettering, .shows-bubble, .shows-tv) .alice-static { visibility: visible; }
+  .alice-turn, .alice-lettering, .alice-bubble, .alice-tv { display: none; }
 }

@@ -1,4 +1,4 @@
-const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph: 900, hold: 1500 });
+const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph: 900, hold: 1500, ticker: 2600 });
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
@@ -100,10 +100,9 @@ function makeLetterMorph(icon, sampleLogoStroke) {
   };
 }
 
-function makeBubbleMorph(icon, sampleLogoStroke) {
-  const bubble = icon.querySelector('.alice-bubble');
-  const target = bubble.querySelector('#alice-message-outline');
-  const stroke = bubble.querySelector('.alice-bubble-stroke');
+function makeOutlineMorph(layer, sampleLogoStroke) {
+  const target = layer.querySelector('defs > path');
+  const stroke = layer.querySelector('[data-morph-stroke]');
   const finalShape = target.getAttribute('d');
   const length = target.getTotalLength();
   const sampleCount = 128;
@@ -113,11 +112,43 @@ function makeBubbleMorph(icon, sampleLogoStroke) {
     return { from: sampleLogoStroke(fraction), to: [point.x, point.y] };
   });
 
-  return (progress, tilt) => {
+  return (progress, tilt = 0) => {
     const shape = progress === 1 ? finalShape : `${interpolatePath(samples, progress)}Z`;
     stroke.setAttribute('d', shape);
-    styleMorph(bubble, progress, tilt);
+    styleMorph(layer, progress, tilt);
   };
+}
+
+async function playTvMorph(icon, sampleLogoStroke) {
+  const tv = icon.querySelector('.alice-tv');
+  const border = tv.querySelector('[data-morph-stroke]');
+  const ticker = tv.querySelector('.alice-tv-ticker');
+  const screen = tv.querySelector('#alice-tv-window rect');
+  const drawOutline = makeOutlineMorph(tv, sampleLogoStroke);
+  const drawScreen = progress => {
+    drawOutline(progress);
+    border.setAttribute('stroke-width', mix(1.7, 2.3, progress));
+    border.setAttribute('fill-opacity', progress);
+  };
+
+  const open = animateFrames(timing.morph, progress => drawScreen(ease(progress)));
+  icon.classList.add('shows-tv');
+  await open;
+
+  const leftEdge = screen.x.baseVal.value;
+  const entry = leftEdge + screen.width.baseVal.value + 1;
+  const exit = leftEdge - ticker.getComputedTextLength() - 1;
+  const scroll = animateFrames(timing.ticker, progress => {
+    ticker.setAttribute('x', mix(entry, exit, progress));
+  });
+  tv.classList.add('is-ticking');
+  icon.setAttribute('aria-label', ticker.textContent);
+  await scroll;
+
+  tv.classList.remove('is-ticking');
+  await animateFrames(timing.morph, progress => drawScreen(1 - ease(progress)));
+  icon.classList.remove('shows-tv');
+  icon.setAttribute('aria-label', 'Алиса');
 }
 
 async function playAlice() {
@@ -134,7 +165,7 @@ async function playAlice() {
   const icon = document.querySelector('#alice');
   const sampleLogoStroke = makeLogoStrokeSampler(icon.querySelector('#alice-outline'));
   const drawLetters = makeLetterMorph(icon, sampleLogoStroke);
-  const drawBubble = makeBubbleMorph(icon, sampleLogoStroke);
+  const drawBubble = makeOutlineMorph(icon.querySelector('.alice-bubble'), sampleLogoStroke);
 
   await playTurn(icon);
   await wait(timing.pause);
@@ -157,6 +188,9 @@ async function playAlice() {
   await playBubbleMorph(drawBubble, 1, 0);
   icon.classList.remove('shows-bubble');
   icon.setAttribute('aria-label', 'Алиса');
+
+  await wait(timing.pause);
+  await playTvMorph(icon, sampleLogoStroke);
 }
 
 void playAlice();
