@@ -49,21 +49,17 @@
                 <defs>
                   <path id="alice-outline" transform="translate(10 10.3125)" d="M10.0002 0C7.25741 0 4.69896 2.59004 2.43499 6.36473C0.171015 10.1394 -0.760012 13.7035 0.707594 15.9797C2.17517 18.2558 5.69374 19.3749 9.99984 19.375C14.3063 19.3749 17.8248 18.2558 19.2924 15.9797C20.76 13.7035 19.829 10.1394 17.565 6.36473C15.3011 2.59019 12.7429 0 10.0002 0Z" />
                   <clipPath id="alice-inside"><use href="#alice-outline" /></clipPath>
-                  <mask id="alice-shine-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40">
-                    <use href="#alice-outline" clip-path="url(#alice-inside)" fill="none" stroke="white" stroke-width="3.4" />
-                  </mask>
-                  <linearGradient id="alice-shine-color" x1="100%" x2="0%" y1="0%" y2="0%">
-                    <stop offset="0" stop-color="#fff" stop-opacity="0" />
-                    <stop offset="21.226%" stop-color="#7a55ff" />
-                    <stop offset="50%" stop-color="#c2b1ff" />
-                    <stop offset="83.751%" stop-color="#7a55ff" />
-                    <stop offset="100%" stop-color="#fff" stop-opacity="0" />
-                  </linearGradient>
                 </defs>
                 <use href="#alice-outline" clip-path="url(#alice-inside)" fill="none" stroke="black" stroke-width="3.4" />
-                <g mask="url(#alice-shine-mask)">
-                  <rect class="alice-shine" x="8.257" y="6" width="23.486" height="28" fill="url(#alice-shine-color)" />
-                </g>
+              </svg>
+              <svg class="alice-lettering" viewBox="0 0 40 40" aria-hidden="true" fill="none"
+                   stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path data-contour="0 0.16" data-letter="15 12 21.5 28" />
+                <path data-contour="0.16 0.22" data-letter="24.3 12 31.7 12" />
+                <path data-contour="0.22 0.39" data-letter="28 12 28 28" />
+                <path data-contour="0.39 0.47" data-letter="31.7 28 24.3 28" />
+                <path data-contour="0.47 0.66" data-letter="19.06 22 10.94 22" />
+                <path data-contour="0.66 1" data-letter="8.5 28 15 12" />
               </svg>
             </span>
             <img src="assets/toolbar-magic.svg" width="32" height="32" alt="">
