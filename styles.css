@@ -83,7 +83,7 @@ img { display: block; }
 .system-nav { width: 100%; height: 44px; }
 
 .alice { position: relative; display: block; width: 34px; height: 32px; }
-.alice-art, .alice-mask {
+.alice-turn, .alice-static {
   position: absolute;
   left: -2.5px;
   top: -4.3125px;
@@ -92,8 +92,7 @@ img { display: block; }
   pointer-events: none;
 }
 
-.alice-art { background: url('assets/alice-rest.svg') 0 0 no-repeat; }
-.alice.is-ready .alice-art { background-image: url('assets/alice-turn.svg'); }
+.alice-turn { opacity: 0; background: url('assets/alice-turn.svg') 0 0 no-repeat; }
 .alice-shine {
   transform-box: fill-box;
   transform-origin: center;
@@ -101,6 +100,6 @@ img { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .alice.is-ready .alice-art { background-image: url('assets/alice-rest.svg'); background-position: 0 0 !important; }
-  .alice-mask { display: none; }
+  .alice-static { opacity: 1 !important; }
+  .alice-turn, .alice-shine { display: none; }
 }

@@ -1,8 +1,7 @@
 const timing = Object.freeze({
   startDelay: 500,
   turn: 2000,
-  pauseAfterTurn: 1000,
-  shineEvery: 8000,
+  pause: 8000,
   shineTravel: 1250,
 });
 
@@ -20,32 +19,45 @@ async function playAlice() {
   }
 
   const icon = document.querySelector('#alice');
-  const art = icon.querySelector('.alice-art');
+  const turn = icon.querySelector('.alice-turn');
+  const outline = icon.querySelector('.alice-static');
   const shine = icon.querySelector('.alice-shine');
+  const cycle = timing.turn + timing.pause + timing.shineTravel + timing.pause;
+  const turnEnd = timing.turn / cycle;
+  const shineStart = (timing.turn + timing.pause) / cycle;
+  const shineEnd = (timing.turn + timing.pause + timing.shineTravel) / cycle;
   const from = 'translate(-27px, 27px) rotate(-45deg)';
   const to = 'translate(27px, -27px) rotate(-45deg)';
-
-  icon.classList.add('is-ready');
-  art.animate([
-    { backgroundPositionX: '0px' },
-    { backgroundPositionX: `${-sprite.frameSize * sprite.steps}px` },
-  ], {
+  const endOfStrip = `${-sprite.frameSize * sprite.steps}px`;
+  const options = {
     delay: timing.startDelay,
-    duration: timing.turn,
-    easing: `steps(${sprite.steps}, end)`,
-    fill: 'both',
-    iterations: 1,
-  });
-
-  shine.animate([
-    { offset: 0, transform: from },
-    { offset: timing.shineTravel / timing.shineEvery, transform: to },
-    { offset: 1, transform: to },
-  ], {
-    delay: timing.startDelay + timing.turn + timing.pauseAfterTurn,
-    duration: timing.shineEvery,
+    duration: cycle,
     iterations: Infinity,
-  });
+  };
+
+  // Both layers switch on the same timeline sample, with no cross-fade.
+  const visibility = (duringTurn, atRest) => [
+    { offset: 0, opacity: duringTurn, easing: 'step-end' },
+    { offset: turnEnd, opacity: atRest },
+    { offset: 1, opacity: atRest },
+  ];
+  const animations = [
+    turn.animate(visibility(1, 0), options),
+    outline.animate(visibility(0, 1), options),
+    turn.animate([
+      { offset: 0, backgroundPositionX: '0px', easing: `steps(${sprite.steps}, end)` },
+      { offset: turnEnd, backgroundPositionX: endOfStrip },
+      { offset: 1, backgroundPositionX: endOfStrip },
+    ], options),
+    shine.animate([
+      { offset: 0, transform: from },
+      { offset: shineStart, transform: from },
+      { offset: shineEnd, transform: to },
+      { offset: 1, transform: to },
+    ], options),
+  ];
+  const startTime = document.timeline.currentTime;
+  for (const animation of animations) animation.startTime = startTime;
 }
 
 void playAlice();
