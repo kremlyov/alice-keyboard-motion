@@ -1,4 +1,4 @@
-const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 3000, morph: 1800 });
+const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 3000, morph: 900 });
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 
 function playTurn(icon) {
