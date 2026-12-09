@@ -1,7 +1,7 @@
 const timing = Object.freeze({
-  startDelay: 500,
+  startDelay: 2000,
   turn: 2000,
-  pause: 8000,
+  pause: 3000,
   shineTravel: 1250,
 });
 
@@ -22,10 +22,10 @@ async function playAlice() {
   const turn = icon.querySelector('.alice-turn');
   const outline = icon.querySelector('.alice-static');
   const shine = icon.querySelector('.alice-shine');
-  const cycle = timing.turn + timing.pause + timing.shineTravel + timing.pause;
+  const firstShine = timing.turn + timing.pause;
+  const secondShine = firstShine + timing.shineTravel + timing.pause;
+  const cycle = secondShine + timing.shineTravel + timing.pause;
   const turnEnd = timing.turn / cycle;
-  const shineStart = (timing.turn + timing.pause) / cycle;
-  const shineEnd = (timing.turn + timing.pause + timing.shineTravel) / cycle;
   const from = 'translate(-27px, 27px) rotate(-45deg)';
   const to = 'translate(27px, -27px) rotate(-45deg)';
   const endOfStrip = `${-sprite.frameSize * sprite.steps}px`;
@@ -51,8 +51,10 @@ async function playAlice() {
     ], options),
     shine.animate([
       { offset: 0, transform: from },
-      { offset: shineStart, transform: from },
-      { offset: shineEnd, transform: to },
+      { offset: firstShine / cycle, transform: from },
+      { offset: (firstShine + timing.shineTravel) / cycle, transform: to, easing: 'step-end' },
+      { offset: secondShine / cycle, transform: from },
+      { offset: (secondShine + timing.shineTravel) / cycle, transform: to },
       { offset: 1, transform: to },
     ], options),
   ];
