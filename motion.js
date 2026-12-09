@@ -7,8 +7,8 @@ const bubbleTilt = 60;
 const aliceViolet = [122, 85, 255];
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
-function styleMorph(layer, progress, tilt) {
-  const tint = ease(Math.min(1, progress / 0.18, (1 - progress) / 0.18));
+function styleMorph(layer, accentProgress, tilt) {
+  const tint = ease(Math.min(1, accentProgress / 0.18));
   const color = aliceViolet.map(channel => Math.round(channel * tint)).join(', ');
   layer.style.color = `rgb(${color})`;
   layer.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
@@ -109,7 +109,7 @@ function makeBubbleMorph(icon, sampleLogoStroke) {
   return (progress, tilt) => {
     const shape = progress === 1 ? finalShape : `${interpolatePath(samples, progress)}Z`;
     stroke.setAttribute('d', shape);
-    styleMorph(bubble, progress, tilt);
+    styleMorph(bubble, Math.min(progress, 1 - progress), tilt);
   };
 }
 
