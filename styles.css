@@ -83,7 +83,7 @@ img { display: block; }
 .system-nav { width: 100%; height: 44px; }
 
 .alice { position: relative; display: block; width: 34px; height: 32px; }
-.alice-turn, .alice-static, .alice-lettering, .alice-counterturn {
+.alice-turn, .alice-static, .alice-lettering, .alice-bubble {
   position: absolute;
   left: -2.5px;
   top: -4.3125px;
@@ -93,12 +93,12 @@ img { display: block; }
 }
 
 .alice-turn { opacity: 0; background: url('assets/alice-turn.svg') 0 0 no-repeat; }
-.alice-lettering, .alice-counterturn { visibility: hidden; }
-.alice.shows-lettering .alice-static, .alice.shows-counterturn .alice-static { visibility: hidden; }
-.alice.shows-lettering .alice-lettering, .alice.shows-counterturn .alice-counterturn { visibility: visible; }
+.alice-lettering, .alice-bubble { visibility: hidden; }
+.alice.shows-lettering .alice-static, .alice.shows-bubble .alice-static { visibility: hidden; }
+.alice.shows-lettering .alice-lettering, .alice.shows-bubble .alice-bubble { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   .alice-static { opacity: 1 !important; }
-  .alice.shows-lettering .alice-static, .alice.shows-counterturn .alice-static { visibility: visible; }
-  .alice-turn, .alice-lettering, .alice-counterturn { display: none; }
+  .alice.shows-lettering .alice-static, .alice.shows-bubble .alice-static { visibility: visible; }
+  .alice-turn, .alice-lettering, .alice-bubble { display: none; }
 }
