@@ -2,8 +2,9 @@ const timing = Object.freeze({ startDelay: 2000, turn: 2000, pause: 4000, morph:
 const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
-const morphTilt = (progress, degrees = 12) => degrees * Math.sin(Math.PI * progress);
+const letterTilt = progress => 12 * Math.sin(Math.PI * progress);
 const bubbleTilt = 60;
+const bubbleFormation = 0.6;
 const aliceViolet = [122, 85, 255];
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
@@ -25,6 +26,16 @@ function animateFrames(duration, draw) {
       else requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+  });
+}
+
+function playBubbleMorph(drawBubble, from, to) {
+  return animateFrames(timing.morph, progress => {
+    // Let the outline reach its target shape before the turn settles back.
+    const forming = ease(Math.min(1, progress / bubbleFormation));
+    const settling = ease(Math.max(0, (progress - bubbleFormation) / (1 - bubbleFormation)));
+    const tilt = (to - from) * bubbleTilt * (forming - settling);
+    drawBubble(mix(from, to, forming), tilt, mix(from, to, ease(progress)));
   });
 }
 
@@ -106,10 +117,10 @@ function makeBubbleMorph(icon, sampleLogoStroke) {
     return { from: sampleLogoStroke(fraction), to: [point.x, point.y] };
   });
 
-  return (progress, tilt) => {
+  return (progress, tilt, accentProgress) => {
     const shape = progress === 1 ? finalShape : `${interpolatePath(samples, progress)}Z`;
     stroke.setAttribute('d', shape);
-    styleMorph(bubble, progress, tilt);
+    styleMorph(bubble, accentProgress, tilt);
   };
 }
 
@@ -131,23 +142,23 @@ async function playAlice() {
 
   await playTurn(icon);
   await wait(timing.pause);
-  const toAI = animateFrames(timing.morph, progress => drawLetters(ease(progress), morphTilt(progress)));
+  const toAI = animateFrames(timing.morph, progress => drawLetters(ease(progress), letterTilt(progress)));
   icon.classList.add('shows-lettering');
   await toAI;
   icon.setAttribute('aria-label', 'Алиса, AI');
 
   await wait(timing.hold);
-  await animateFrames(timing.morph, progress => drawLetters(1 - ease(progress), -morphTilt(progress)));
+  await animateFrames(timing.morph, progress => drawLetters(1 - ease(progress), -letterTilt(progress)));
   icon.classList.remove('shows-lettering');
   icon.setAttribute('aria-label', 'Алиса');
   await wait(timing.pause);
-  const toBubble = animateFrames(timing.morph, progress => drawBubble(ease(progress), morphTilt(progress, bubbleTilt)));
+  const toBubble = playBubbleMorph(drawBubble, 0, 1);
   icon.classList.add('shows-bubble');
   await toBubble;
   icon.setAttribute('aria-label', 'Алиса, сообщение');
 
   await wait(timing.hold);
-  await animateFrames(timing.morph, progress => drawBubble(1 - ease(progress), -morphTilt(progress, bubbleTilt)));
+  await playBubbleMorph(drawBubble, 1, 0);
   icon.classList.remove('shows-bubble');
   icon.setAttribute('aria-label', 'Алиса');
 }
