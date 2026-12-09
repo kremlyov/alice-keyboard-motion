@@ -3,7 +3,7 @@ const sprite = { path: 'assets/alice-turn.svg', frameSize: 40, steps: 60 };
 const mix = (start, end, progress) => start + (end - start) * progress;
 const ease = progress => progress * progress * (3 - 2 * progress);
 const morphTilt = (progress, degrees = 12) => degrees * Math.sin(Math.PI * progress);
-const bubbleTilt = 45;
+const bubbleTilt = 60;
 const aliceViolet = [122, 85, 255];
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
