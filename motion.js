@@ -127,7 +127,6 @@ async function playTvMorph(icon, sampleLogoStroke) {
   const drawOutline = makeOutlineMorph(tv, sampleLogoStroke);
   const drawScreen = progress => {
     drawOutline(progress);
-    border.setAttribute('stroke-width', mix(1.7, 2.3, progress));
     border.setAttribute('fill-opacity', progress);
   };
 
