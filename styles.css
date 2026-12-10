@@ -98,7 +98,7 @@ img { display: block; }
 .alice.shows-lettering .alice-lettering,
 .alice.shows-bubble .alice-bubble,
 .alice.shows-tv .alice-tv { visibility: visible; }
-.alice-tv-ticker { visibility: hidden; font-size: 8.5px; font-weight: 500; }
+.alice-tv-ticker { visibility: hidden; font-size: 9px; font-weight: 500; }
 .alice.shows-tv .alice-tv.is-ticking .alice-tv-ticker { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
